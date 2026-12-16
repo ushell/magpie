@@ -89,6 +89,9 @@ func NotesBack(ctx context.Context, upto string, n int, lang string) ([]Note, er
 // GitHub's (githubNotes) when the site's fails on Automatic; on Settings'
 // GitHub only, GitHub's, and the site isn't asked.
 func askNotes(ctx context.Context, q url.Values, lang string) ([]Note, error) {
+	if !notesRead() {
+		return nil, ErrNoHome
+	}
 	if os.Getenv("MAGPIE_NOTES_FEED") == "" && Source() == settings.UpdateSourceGitHub {
 		return githubNotes(ctx, q, lang)
 	}

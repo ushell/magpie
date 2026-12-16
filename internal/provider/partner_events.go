@@ -72,9 +72,12 @@ var partnerCountMu sync.Mutex
 func partnerCountFile() string { return filepath.Join(appdir.Cache(), "partner-counts.json") }
 
 // partnerCounting reports whether the user lets it be counted: the stats
-// on, and what magpie is used with sent with them. internal/stats reads
-// the same switches.
+// on, what magpie is used with sent with them, and a partner listed to
+// count for. internal/stats reads the same switches.
 func partnerCounting() bool {
+	if partnersSource() == "off" {
+		return false
+	}
 	for _, k := range []string{"DO_NOT_TRACK", "MAGPIE_NO_STATS"} {
 		if v := os.Getenv(k); v != "" && v != "0" && v != "false" {
 			return false

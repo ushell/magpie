@@ -8,7 +8,8 @@
 // Discover's counts (plugins.go), and which routing groups shared there
 // were imported here, for its gallery's (groupshare.Report). Settings → Privacy turns it off,
 // and so do DO_NOT_TRACK=1 and MAGPIE_NO_STATS=1; a build from source
-// never sends it.
+// never sends it, nor does a build that doesn't call home
+// (update.CallsHome), whatever its version.
 package stats
 
 import (
@@ -57,8 +58,12 @@ func Off() bool {
 
 // Run sends the day's event while magpie runs, as what ("app", "serve"): at
 // start, and then whenever a new day (UTC) has begun. Only releases send
-// it, unless MAGPIE_STATS_HOST is set.
+// it, unless MAGPIE_STATS_HOST is set; a build that doesn't call home
+// (update.CallsHome) never does.
 func Run(version, what string) {
+	if !sends() {
+		return
+	}
 	if !update.Released(version) && os.Getenv("MAGPIE_STATS_HOST") == "" {
 		return
 	}
@@ -69,10 +74,16 @@ func Run(version, what string) {
 	}
 }
 
-// Send sends the event for now's day, unless it went already or the user
-// turned it off.
+// sends says whether the day's event goes at all: in a build that calls
+// home, and nowhere else unless MAGPIE_STATS_HOST names a stand-in.
+func sends() bool {
+	return update.CallsHome || os.Getenv("MAGPIE_STATS_HOST") != ""
+}
+
+// Send sends the event for now's day, unless it went already, the user
+// turned it off, or this build doesn't call home.
 func Send(ctx context.Context, version, what string, now time.Time) error {
-	if Off() {
+	if Off() || !sends() {
 		return nil
 	}
 	day := now.UTC().Format("2006-01-02")

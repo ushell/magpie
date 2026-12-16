@@ -80,8 +80,13 @@ type Board struct {
 	Servers map[string]Counts `json:"servers"`
 }
 
-// PluginCounts asks usemagpie.ai each plugin's and each server's counts.
+// PluginCounts asks usemagpie.ai each plugin's and each server's counts; a
+// build that doesn't call home (update.CallsHome) asks nothing and has an
+// empty board, unless MAGPIE_SITE_HOST names a stand-in.
 func PluginCounts(ctx context.Context) (Board, error) {
+	if !update.CallsHome && os.Getenv("MAGPIE_SITE_HOST") == "" {
+		return Board{Plugins: map[string]Counts{}, Servers: map[string]Counts{}}, nil
+	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, "GET", Site()+"/api/plugins/stats", nil)

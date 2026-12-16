@@ -23,6 +23,7 @@ import (
 	"github.com/yetone/magpie/internal/lastgood"
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/source"
+	"github.com/yetone/magpie/internal/update"
 )
 
 // Partners are services that pay to be listed first in the add sheet,
@@ -123,12 +124,15 @@ var npmPackage = lazyre.New(`^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$`)
 
 func partnerCacheFile() string { return filepath.Join(appdir.Cache(), "partners.json") }
 
-func partnersSource() string {
+func partnersSource() string { return partnersSourceFrom(testing.Testing()) }
+
+// partnersSourceFrom is partnersSource with "a test is running" given: a
+// test never asks the real site (one that wants a list names its own), and
+// neither does a build that doesn't call home (update.CallsHome).
+func partnersSourceFrom(inTest bool) string {
 	src := os.Getenv("MAGPIE_PARTNERS")
 	if src == "" {
-		if testing.Testing() {
-			// a test never asks the real site; one that wants a list
-			// names its own
+		if inTest || !update.CallsHome {
 			return "off"
 		}
 		src = PartnersURL

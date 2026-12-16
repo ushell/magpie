@@ -654,6 +654,15 @@ func (u *updater) begin() bool {
 var checkWait = 10 * time.Minute
 
 func (u *updater) run() {
+	if !update.AsksForReleases() {
+		// a build that doesn't call home (update.CallsHome) asks for no
+		// release, so none is found and none is put in over it; the row
+		// reads as a build from source's does
+		u.mu.Lock()
+		defer u.mu.Unlock()
+		u.state = "source"
+		return
+	}
 	ctx := context.Background()
 	cctx, cancel := context.WithTimeout(ctx, checkWait)
 	defer cancel()

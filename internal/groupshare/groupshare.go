@@ -7,7 +7,9 @@
 // What goes out is provider.PublicGroup: no key, account, folder or name
 // of a provider the user added; the user sees it before it goes. The user
 // shares, never an agent, and nothing is sent by itself but the ids of the
-// shared groups imported here (Report, with the usage stats).
+// shared groups imported here (Report, with the usage stats; Updates, the
+// Routing page's ask for the author's newer version), and neither by a
+// build that doesn't call home (update.CallsHome).
 //
 // shared-groups.json, in magpie's folder and readable by the user alone,
 // keeps the link of each group the user shared and the token that updates
@@ -38,7 +40,11 @@ import (
 	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/provider"
 	"github.com/yetone/magpie/internal/settings"
+	"github.com/yetone/magpie/internal/update"
 )
+
+// realSite is usemagpie.ai, where groups are shared outside a test.
+const realSite = "https://usemagpie.ai"
 
 // Site is where groups are shared. MAGPIE_SHARE_SITE moves it, as it
 // moves shared artifacts, and a test names its own: a test never reaches
@@ -50,7 +56,7 @@ var Site = func() string {
 	if testing.Testing() {
 		return ""
 	}
-	return "https://usemagpie.ai"
+	return realSite
 }
 
 // ErrOff is sharing with no site to share on (a test that named none).
@@ -523,6 +529,16 @@ var updates struct {
 	got map[string]Update
 }
 
+// askedSite says whether the site at that address is asked on its own
+// for what it has newer: by a build that calls home (update.CallsHome),
+// or where the address is a stand-in a test named (MAGPIE_SHARE_SITE, or
+// Site swapped), never usemagpie.ai's own. The Routing page's ask tells
+// the site which shares this computer took, so a build that reports
+// nothing makes it nowhere.
+func askedSite(site string) bool {
+	return update.CallsHome || site != realSite
+}
+
 // Updates are the groups here whose source has a version newer than the
 // one imported, and than the one the user passed over, by id here.
 func Updates(ctx context.Context) (map[string]Update, error) {
@@ -535,7 +551,7 @@ func Updates(ctx context.Context) (map[string]Update, error) {
 	}
 	out := map[string]Update{}
 	site := Site()
-	if site == "" || len(from) == 0 {
+	if site == "" || len(from) == 0 || !askedSite(site) {
 		return out, nil
 	}
 	var ids []string
