@@ -1,0 +1,42 @@
+internal/agent/obsidian.go	var obsCopilotModelSpace = uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://usemagpie.ai/obsidian/copilot"))
+internal/artifact/guide.go	Who views it: a page opens on this computer, from magpie, and its viewer is its owner; db, assets and sample keep their data in magpie here. A link the user shares on usemagpie.ai shows a copy of the page to anyone with it. There db, user and room work for its visitors: they sign in on the link's page (level "interact", guest: true), and one not signed in only views (level "view", not in the room). Every other capability but permissions resolves null there, so a page that may be shared works without them (show the data the version embeds, or say it is read-only).
+internal/artifact/share.go	
+internal/artifact/share.go	var ErrSharedGone = errors.New("its shared link was taken down on usemagpie.ai")
+internal/artifact/share.go	var errShareNotFound = errors.New("usemagpie.ai: no such shared page")
+internal/artifact/share_assets.go	
+internal/bark/bark.go	const icon = "https://usemagpie.ai/apple-touch-icon.png"
+internal/chatpush/chatpush.go	const icon = "https://usemagpie.ai/apple-touch-icon.png"
+internal/cli/artifacts_cli.go	
+internal/cli/artifacts_cli.go	magpie artifacts share <id>         share one on usemagpie.ai: anyone with its link opens it,
+internal/cli/groups_cli.go	add a group shared at a usemagpie.ai/g/… link (or as text): each model
+internal/cli/groups_cli.go	share a group at a usemagpie.ai/g/… link: listed on usemagpie.ai/groups,
+internal/cli/groups_share_cli.go	
+internal/cli/main.go	before the github.com URL (none unless given; still checked against usemagpie.ai's SHA-256)
+internal/cli/update_cli.go	
+internal/gateway/artifacts_mcp.go	
+internal/gateway/image_mcp.go	
+internal/gateway/omarchy.go	var siteOrigins = map[string]bool{"https://usemagpie.ai": true, "https://www.usemagpie.ai": true}
+internal/groupshare/groupshare.go	
+internal/groupshare/groupshare.go	const realSite = "https://usemagpie.ai"
+internal/groupshare/groupshare.go	var ErrGone = errors.New("this shared group was taken down on usemagpie.ai")
+internal/gui/app.go	
+internal/gui/importlink.go	
+internal/iconproxy/iconproxy.go	
+internal/iconproxy/iconproxy.go	const Base = "https://usemagpie.ai/api/icon"
+internal/library/artifacts.go	
+internal/library/market.go	
+internal/libshare/libshare.go	
+internal/libshare/libshare.go	var ErrGone = errors.New("this was taken down on usemagpie.ai")
+internal/mcpauth/mcpauth.go	
+internal/plugin/catalog.go	
+internal/plugin/readme_cache.go	
+internal/provider/group_share.go	
+internal/provider/partners.go	const PartnersURL = "https://usemagpie.ai/api/partners"
+internal/provider/presets.go	
+internal/shortcut/shortcut_windows.go	
+internal/skillscan/scan.go	
+internal/stats/plugins.go	
+internal/stats/stats.go	
+internal/stats/stats.go	const Key = "phc_nyDyYyrUTRGvNq5U7FBesCyM2j4GdKeqGp8ko7DBerTC"
+internal/update/calls_home.go	var ErrNoHome = errors.New("this build of magpie doesn't ask usemagpie.ai for updates or release notes")
+internal/update/update.go	const Site = "https://usemagpie.ai"
